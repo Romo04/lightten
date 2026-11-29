@@ -1,0 +1,6 @@
+bin/
+build/
+.clangd
+.cache
+compile_commands.json
+.vscode
