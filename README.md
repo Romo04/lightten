@@ -8,7 +8,25 @@ Lightweight Tensors library for C - built from scratch to learn how neural netwo
 
 lightten is a minimal tensor library that im building step by step to deepen my understanding of machine learning internals in just plain C code.
 
+# Example of Current Progress
+
+```c
+Arena arena;
+arena_init(&arena, 4096);
+
+int shape[] = {2, 3};
+Tensor* t = tensor_create(&arena, shape, 2);
+
+tensor_print(t);
+
+arena.offset = 0;
+```
+
 # Current Features
+
+## Tensors
+
+- *Tensor:* Basic tensor structure that can calculate its strides and print its data, shape and stride.
 
 ## Memory Management
 
@@ -22,10 +40,19 @@ lightten is a minimal tensor library that im building step by step to deepen my 
 
 # Roadmap of sorts
 
-- [ ] Proper Tensor struct
+## Core
+- [ ] Proper Tensor structure
+    - [x] Basic structure
+    - [ ] Index access
+    - [ ] Tensor fill
+    - [ ] Reshape
 - [ ] Basic operations
 - [ ] Activation functions
 - [ ] Autograd/backpropagation
+
+## Layers
+- [x] Embedding Layer
+- [x] Linear Layer
 - [ ] More layers
 
 # Goal

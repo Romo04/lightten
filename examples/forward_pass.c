@@ -13,15 +13,7 @@
 int main()
 {
     Arena arena;
-    arena.buffer = malloc(ARENA_SIZE);
-
-    if (arena.buffer == NULL)
-    {
-        fprintf(stderr, "No memory\n");
-        return -1;
-    }
-    arena.offset = 0;
-    arena.capacity = ARENA_SIZE;
+    arena_create(&arena, ARENA_SIZE);
 
     size_t emb_bytes = sizeof(float) * VOCAB_SIZE * EMB_DIM;
     float *emb_table = (float*)arena_allocate(&arena, emb_bytes);

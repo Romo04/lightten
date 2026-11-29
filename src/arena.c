@@ -1,3 +1,4 @@
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -45,4 +46,11 @@ void *arena_dynamic_alloc(Arena *a, size_t bytes)
     a->offset += bytes;
 
     return result;
+}
+
+void arena_create(Arena *a, size_t bytes)
+{
+    a->buffer = malloc(bytes);
+    a->offset = 0;
+    a->capacity = bytes;
 }
