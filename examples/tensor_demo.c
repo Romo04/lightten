@@ -27,6 +27,6 @@ int main()
     tensor_print(t1);
     tensor_print(t2);
 
-    arena.offset = 0;
+    arena_destroy(&arena);
     return 0;
 }

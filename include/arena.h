@@ -14,4 +14,6 @@ void *arena_allocate(Arena *a, size_t bytes);
 
 void arena_create(Arena *a, size_t bytes);
 
+void arena_destroy(Arena* a);
+
 #endif

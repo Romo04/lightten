@@ -54,3 +54,11 @@ void arena_create(Arena *a, size_t bytes)
     a->offset = 0;
     a->capacity = bytes;
 }
+
+void arena_destroy(Arena* a)
+{
+    free(a->buffer);
+    a->buffer = NULL;
+    a->capacity = 0;
+    a->offset = 0;
+}

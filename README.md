@@ -19,7 +19,7 @@ Tensor* t = tensor_create(&arena, shape, 2);
 
 tensor_print(t);
 
-arena.offset = 0;
+arena_destroy(&arena);
 ```
 
 # Current Features

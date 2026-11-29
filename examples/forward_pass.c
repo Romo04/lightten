@@ -56,6 +56,6 @@ int main()
 
     printf("Final Output: [ %.2f, %.2f ]\n", output[0], output[1]);
 
-    free(arena.buffer);
+    arena_destroy(&arena);
     return 0;
 }
