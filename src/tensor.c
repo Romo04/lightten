@@ -54,6 +54,30 @@ void tensor_compute_strides(Tensor *t)
     }
 }
 
+size_t tensor_get_index(const Tensor *t, const int *coords)
+{
+    size_t idx = 0; 
+    for (int i = 0; i < t->ndim; i++)
+    {
+        idx += (size_t)coords[i] * t->stride[i];
+    }
+
+    return idx;
+}
+
+float tensor_get(const Tensor *t, const int *coords)
+{
+    size_t idx = tensor_get_index(t, coords);
+
+    return t->data[idx];
+}
+
+void tensor_set(Tensor *t, const int *coords, float value)
+{
+    size_t idx = tensor_get_index(t, coords);
+    t->data[idx] = value;
+}
+
 void tensor_print(Tensor *t)
 {
     printf("Tensor: shape = [");

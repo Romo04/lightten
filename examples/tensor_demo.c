@@ -27,6 +27,22 @@ int main()
     tensor_print(t1);
     tensor_print(t2);
 
+    int pos1[] = {1, 0};
+    int pos2[] = {1, 1, 1};
+
+    printf("t1[1][0] = %.2f\n", tensor_get(t1, pos1));
+    printf("t2[1][1][1] = %.2f\n", tensor_get(t2, pos2));
+
+    tensor_set(t1, pos1, 99.0f);
+    tensor_set(t2, pos2, 199.0f);
+    printf("Setting up new value\n");
+    printf("t1[1][0] = %.2f\n", tensor_get(t1, pos1));
+    printf("t2[1][1][1] = %.2f\n", tensor_get(t2, pos2));
+
+    tensor_print(t1);
+    tensor_print(t2);
+
+
     arena_destroy(&arena);
     return 0;
 }

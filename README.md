@@ -43,7 +43,7 @@ arena_destroy(&arena);
 ## Core
 - [ ] Proper Tensor structure
     - [x] Basic structure
-    - [ ] Index access
+    - [x] Index access
     - [ ] Tensor fill
     - [ ] Reshape
 - [ ] Basic operations
