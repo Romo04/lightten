@@ -17,6 +17,13 @@ arena_init(&arena, 4096);
 int shape[] = {2, 3};
 Tensor* t = tensor_create(&arena, shape, 2);
 
+tensor_zeros(t);
+tensor_print(t);
+
+int pos[] = {1, 0};
+tensor_set(t, pos, 1.0f);
+
+printf("t[1][0] = %.2f\n", tensor_get(t, pos));
 tensor_print(t);
 
 arena_destroy(&arena);
