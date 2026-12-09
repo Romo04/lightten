@@ -26,7 +26,7 @@ arena_destroy(&arena);
 
 ## Tensors
 
-- *Tensor:* Basic tensor structure that can calculate its strides and print its data, shape and stride.
+- *Tensor:* Basic tensor structure that can calculate its strides, fill and print its data, shape and stride.
 
 ## Memory Management
 
@@ -44,7 +44,7 @@ arena_destroy(&arena);
 - [ ] Proper Tensor structure
     - [x] Basic structure
     - [x] Index access
-    - [ ] Tensor fill
+    - [X] Tensor fill
     - [ ] Reshape
 - [ ] Basic operations
 - [ ] Activation functions
