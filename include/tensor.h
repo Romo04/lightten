@@ -31,5 +31,6 @@ void tensor_set(Tensor *t, const int *coords, float value);
 
 void tensor_print(Tensor *t);
 
+int tensor_reshape(Arena *a, Tensor *t, const int *shape, int ndim);
 
 #endif

@@ -10,7 +10,7 @@ EXAMPLES = examples
 LIB_SRCS = $(SRC)/arena.c $(SRC)/layers.c $(SRC)/tensor.c
 LIB_OBJS = $(patsubst $(SRC)/%.c, $(BUILD)/%.o, $(LIB_SRCS))
 
-EXAMPLE_SRCS = $(EXAMPLES)/forward_pass.c $(EXAMPLES)/tensor_demo.c
+EXAMPLE_SRCS = $(EXAMPLES)/forward_pass.c $(EXAMPLES)/tensor_demo.c $(EXAMPLES)/testing.c
 EXAMPLE_BINS = $(EXAMPLE_SRCS:$(EXAMPLES)/%.c=$(BIN)/%)
 
 .PHONY: all clean
