@@ -42,7 +42,7 @@ int main()
     tensor_print(t1);
     
     int new_shape[] = {2, 2, 2};
-    tensor_reshape(&arena, t1, new_shape, 3);
+    tensor_reshape(t1, new_shape, 3);
 
     printf("\nAfter reshape:\n ");
     tensor_print(t1);

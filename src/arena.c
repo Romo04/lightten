@@ -20,34 +20,6 @@ void *arena_allocate(Arena *a, size_t bytes)
     return result;
 }
 
-void *arena_dynamic_alloc(Arena *a, size_t bytes)
-{
-    if (a->offset + bytes > a->capacity)
-    {
-        printf("Adding more space.\n");
-        a->capacity *= 2;
-
-        char *buffer = malloc(a->capacity);
-
-        if (buffer == NULL)
-        {
-            fprintf(stderr, "dynamic_alloc: no memory");
-            return NULL;
-        }
-
-        memcpy(buffer, a->buffer, a->capacity);
-        free(a->buffer);
-
-        a->buffer = buffer;
-    }
-    
-    void *result = a->buffer + a->offset;
-
-    a->offset += bytes;
-
-    return result;
-}
-
 void arena_create(Arena *a, size_t bytes)
 {
     a->buffer = malloc(bytes);

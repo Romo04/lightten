@@ -3,12 +3,15 @@
 
 #include "arena.h"
 
+#define MAX_DIM 8
+
 typedef struct
 {
     float *data;
-    int *shape;
+    int offset;             // 0: owned; non-zero: slice view
+    int shape[MAX_DIM];
+    int stride[MAX_DIM];
     int ndim;
-    int *stride;
 } Tensor;
 
 Tensor *tensor_create(Arena *a, const int *shape, int ndim);
@@ -31,6 +34,6 @@ void tensor_set(Tensor *t, const int *coords, float value);
 
 void tensor_print(Tensor *t);
 
-int tensor_reshape(Arena *a, Tensor *t, const int *shape, int ndim);
+int tensor_reshape(Tensor *t, const int *shape, int ndim);
 
 #endif

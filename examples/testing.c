@@ -10,19 +10,34 @@ int main()
 
     int shape[] = {2, 4};
 
-    Tensor *t = tensor_create_zeroes(&arena, shape, 2);
+    Tensor *t = tensor_create_ones(&arena, shape, 2);
 
-    t->data[0] = 5.0f;
+    if (!t)
+    {
+        fprintf(stderr, "Couldnt create tensor\n");
+        return -1;
+    }
 
-    tensor_print(t);
+    // Tensor RESHAPE Test
+    // t->data[0] = 5.0f;
 
-    int new_shape[] = {1,1,1,1,8};
+    // tensor_print(t);
 
-    tensor_reshape(&arena, t, new_shape, 5);
+    // int new_shape[] = {2, 2, 2};
 
-    tensor_print(t);
+    // tensor_reshape(t, new_shape, 3);
 
-    printf("\ndata[0]: %f\n", t->data[0]);
+    // tensor_print(t);
+
+    // printf("\ndata[0]: %f\n", t->data[0]);
+
+    // Out of range coord test
+
+    int cord_t[] = {99, 0};
+    tensor_set(t, cord_t, 3.0f);
 
     arena_destroy(&arena);
+
+    // TODO: Transpose Test
+    // TODO: Transpose plus reshape Test
 }

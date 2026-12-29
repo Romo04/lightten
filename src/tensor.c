@@ -5,6 +5,56 @@
 #include "tensor.h"
 #include "arena.h"
 
+static int shape_is_valid(const int *shape, const int ndim)
+{
+    if (ndim >= 1 && ndim <= MAX_DIM)
+    {
+        int n_total = 0;
+
+        for (int i = 0; i < ndim; i++)
+        {
+            if (shape[i] >= 1)
+            {
+                n_total++;
+            }
+        }
+
+        if (n_total == ndim)
+        {
+            return 0;
+        }
+    }
+
+    return -1;
+}
+
+static int tensor_is_contiguous(const Tensor *t)
+{
+    int expected = 1;
+
+    for (int i = 1; i < t->ndim; i++)
+    {
+        expected *= t->shape[i];
+    }
+    
+    if (t->shape[0] == expected)
+    {
+        return 0;
+    }
+    else
+    {
+        return -1;
+    }
+}
+
+void shape_copy(Tensor *t, const int *shape, const int ndim)
+{
+    for (int i = 0; i < ndim; i++)
+    {
+        t->shape[i] = shape[i];
+    }
+}
+
 static void tensor_print_shape(Tensor *t)
 {
     printf("Tensor: shape = [");
@@ -36,45 +86,6 @@ static int tensor_total_elements(const Tensor *t)
     return total; 
 }
 
-// Horrible name but im testing
-static int tensor_total_elements_no_t(const int *shape, const int ndim)
-{
-    int total = 1;
-    for (int i = 0; i < ndim; i++)
-    {
-        total *= shape[i];
-    }
-
-    return total; 
-}
-
-static int tensor_allocate_shape(Arena *a, Tensor *t, const int *shape, const int ndim)
-{
-    t->shape = arena_allocate(a, sizeof(int) * ndim);
-    if (!t->shape)
-    {
-        return -1;
-    }
-
-    for (int i = 0; i < ndim; i++)
-    {
-        t->shape[i] = shape[i];
-    }
-
-    return 1;
-}
-
-static int tensor_allocate_stride(Arena *a, Tensor *t, const int ndim)
-{
-    t->stride = arena_allocate(a, sizeof(int) * ndim);
-    if (!t->stride)
-    {
-        return -1;
-    }
-
-    return 0;
-}
-
 static int tensor_allocate_data(Arena *a, Tensor *t)
 {
     int total = tensor_total_elements(t);
@@ -82,24 +93,14 @@ static int tensor_allocate_data(Arena *a, Tensor *t)
     t->data = arena_allocate(a, sizeof(float) * total);
     if (!t->data)
     {
+        fprintf(stderr, "error: tensor_allocate_data\n");
         return -1;
     }
 
     return 0;
 }
 
-static void tensor_compute_strides(Tensor *t)
-{
-    t->stride[t->ndim-1] = 1;
-
-    for (int i = t->ndim-2; i >= 0; i--)
-    {
-        t->stride[i] = t->stride[i+1] * t->shape[i+1];
-    }
-}
-
-// Once again a horrible name
-static void tensor_compute_strides_no_t(const int *shape, int *stride, const int ndim)
+static void tensor_compute_strides(const int *shape, int *stride, const int ndim)
 {
     stride[ndim-1] = 1;
 
@@ -111,9 +112,8 @@ static void tensor_compute_strides_no_t(const int *shape, int *stride, const int
 
 Tensor *tensor_create(Arena *a, const int *shape, int ndim)
 {
-    if (ndim < 1)
+    if (shape_is_valid(shape, ndim) != 0)
     {
-        // TODO: i should make a shape validation later
         return NULL;
     }
 
@@ -123,23 +123,11 @@ Tensor *tensor_create(Arena *a, const int *shape, int ndim)
         return NULL;
     }
 
+    shape_copy(tensor, shape, ndim);
+
     tensor->ndim = ndim;
 
-    int result_shape = tensor_allocate_shape(a, tensor, shape, ndim);
-
-    if (result_shape == -1)
-    {
-        return NULL;
-    }
-
-    int result_stride = tensor_allocate_stride(a, tensor, ndim);
-
-    if (result_stride == -1)
-    {
-        return NULL;
-    }
-
-    tensor_compute_strides(tensor);
+    tensor_compute_strides(tensor->shape, tensor->stride, ndim);
 
     int result_data = tensor_allocate_data(a, tensor);
 
@@ -147,6 +135,8 @@ Tensor *tensor_create(Arena *a, const int *shape, int ndim)
     {
         return NULL;
     }
+
+    tensor->offset = 0;
 
     return tensor;
 }
@@ -201,10 +191,18 @@ void tensor_ones(Tensor *t)
 
 size_t tensor_get_index(const Tensor *t, const int *coords)
 {
-    size_t idx = 0; 
+    size_t idx = t->offset; 
     for (int i = 0; i < t->ndim; i++)
     {
-        idx += (size_t)coords[i] * t->stride[i];
+        if (coords[i] >= 0 && coords[i] < t->shape[i])
+        {
+            idx += (size_t)coords[i] * t->stride[i];
+        }
+        else
+        {
+            fprintf(stderr, "error: tensor_get_index\n");
+            return (size_t)-1;
+        }
     }
 
     return idx;
@@ -214,13 +212,27 @@ float tensor_get(const Tensor *t, const int *coords)
 {
     size_t idx = tensor_get_index(t, coords);
 
+    if (idx == -1)
+    {
+        fprintf(stderr, "error: tensor_get\n");
+        return -1;
+    }
+
     return t->data[idx];
 }
 
 void tensor_set(Tensor *t, const int *coords, float value)
 {
     size_t idx = tensor_get_index(t, coords);
-    t->data[idx] = value;
+
+    if (idx == -1)
+    {
+        fprintf(stderr, "error: tensor_set\n");
+    }
+    else
+    {
+        t->data[idx] = value;
+    }
 }
 
 void tensor_print(Tensor *t)
@@ -239,46 +251,41 @@ void tensor_print(Tensor *t)
     printf("\n");
 }
 
-int tensor_reshape(Arena *a, Tensor *t, const int *shape, int ndim)
+int tensor_reshape(Tensor *t, const int *shape, int ndim)
 {
+    if (shape_is_valid(shape, ndim) == -1)
+    {
+        fprintf(stderr, "error: tensor_shape - invalid shape\n");
+        return -1;
+    }
+
+    if (tensor_is_contiguous(t) == -1)
+    {
+        fprintf(stderr, "error: tensor-reshape - non-contiguous reshape not supported\n");
+        return -1;
+    }
+
     int old_total = tensor_total_elements(t);
-    int new_total = tensor_total_elements_no_t(shape, ndim);
+    int new_total = 1;
 
-    // Reshaping to a one dimensional/tensor should be fine (i think..)
-    if (ndim < 1 || old_total != new_total)
+    for (int i = 0; i < ndim; i++)
     {
-        fprintf(stderr, "Can't reshape\n");
+        new_total *= shape[i];
+    }
+
+    if (old_total != new_total)
+    {
+        fprintf(stderr, "error: tensor_shape - invalid total\n");
         return -1;
     }
 
-    int *new_shape = arena_allocate(a, sizeof(int) * ndim);
+    shape_copy(t, shape, ndim);
 
-    if (new_shape)
-    {
-        for (int i = 0; i < ndim; i++)
-        {
-            new_shape[i] = shape[i];
-        }
-    }
+    t->ndim = ndim;
 
-    int *new_stride = arena_allocate(a, sizeof(int) * ndim);
+    tensor_compute_strides(t->shape, t->stride, t->ndim);
 
-    if (new_shape && new_stride)
-    {
-        tensor_compute_strides_no_t(new_shape, new_stride, ndim);
+    t->offset = 0;
 
-        t->shape = new_shape;
-        t->stride = new_stride;
-
-        t->ndim = ndim;
-
-        tensor_compute_strides(t);
-
-        return 0;
-    }
-    else
-    {
-        return -1;
-    }
-
+    return 0;
 }

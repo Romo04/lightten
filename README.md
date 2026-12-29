@@ -14,10 +14,15 @@ The goal: have every tool needed to follow "Build a Large Language Model (From S
 
 ```c
 Arena arena;
-arena_init(&arena, 4096);
+arena_create(&arena, 4096);
 
-int shape[] = {2, 3};
+int shape[] = {3, 2};
 Tensor* t = tensor_create(&arena, shape, 2);
+
+if (!t)
+{
+    fprintf(stderr, "Couldn't create tensor");
+}
 
 tensor_zeros(t);
 tensor_print(t);
@@ -28,9 +33,14 @@ tensor_set(t, pos, 1.0f);
 printf("t[1][0] = %.2f\n", tensor_get(t, pos));
 tensor_print(t);
 
-int new_shape[] = {2, 2, 1};
+int new_shape[] = {2, 3, 1};
 
-tensor_reshape(&arena, t, new_shape, 3);   // arena, tensor, shape, dimension
+int r = tensor_reshape(t, new_shape, 3);   // tensor, shape, dimension
+
+if (r != 0)
+{
+    fprintf(stderr, "Couldn't reshape");
+}
 
 tensor_print(t);
 
@@ -41,7 +51,7 @@ arena_destroy(&arena);
 
 ## Tensors
 
-- *Tensor:* Basic tensor structure that can calculate its strides, fill and print its data, shape and stride. You can also reshape it to any dimension greater than 1.
+- *Tensor:* Basic tensor structure that can calculate its strides, fill and print its data, shape and stride. You can also reshape it to any dimension as long as the number of total elements remains the same.
 
 ## Memory Management
 
@@ -70,7 +80,7 @@ I like C, and it demystifies many things
 
 ### Tensors (thus far)
 - Data is contiguous and row-major. (Later on) Views (transpose/slice) are allowed as read-only handles: shape+stride rewrites, no data touched.
-- (Later on) matmul is stride-aware; every other kernel may assume contiguous or call tensor_contiguous() (TBD).
+- (Later on) matmul is stride-aware; every other kernel will check if contiguous or not..
 - Shape/stride stored inline in the struct
 - Float (32-bit)
 
@@ -102,13 +112,13 @@ ahead, it goes to "Keep in mind" instead.
 
 I will probably change the naming and structure of this in the future but so far i think this covers most of what i will have to do.
 
-## ## Phase 0: Cleanup (rebuild the tensor properly)
-- [ ] Re-implement tensor.c (kill the spaguetti as much as i can)
-    - [ ] Fixed-dim struct: shape/stride inline, no arena param in reshape
-    - [ ] Uniform error codes everywhere
-    - [ ] shape_is_valid() shared by tensor_create and tensor_reshape
-    - [ ] Reshape unspaguettified (no double stride compute, no per-op leaks)
-- [ ] arena_reset() (offset save/restore)
+## Phase 0: Cleanup (rebuild the tensor properly) (A success i believe)
+- [x] Re-implement tensor.c (kill the spaguetti as much as i can)
+    - [x] Fixed-dim struct: shape/stride inline, no arena param in reshape
+    - [x] Uniform error codes everywhere
+    - [x] shape_is_valid() shared by tensor_create and tensor_reshape
+    - [x] Reshape unspaguettified (no double stride compute, no per-op leaks)
+    - [x] tensor_is_contiguous() safeguard 
 
 ## Phase 1: Tools (core ops)
 - [ ] tensor_copy / tensor_contiguous
